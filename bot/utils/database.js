@@ -160,7 +160,7 @@ class Database {
 
 	async getGlobalStats() {
 		if (!this.useDatabase) {
-			return { tableCount: 0, userCount: 0 };
+			return { raceCount: 0, userCount: 0 };
 		}
 		try {
 			const tableRes = await this.pool.query("SELECT COUNT(*) FROM tables");
@@ -171,7 +171,7 @@ class Database {
 			};
 		} catch (error) {
 			console.error("failed to get global stats:", error);
-			return { tableCount: 0, userCount: 0 };
+			return { raceCount: 0, userCount: 0 };
 		}
 	}
 

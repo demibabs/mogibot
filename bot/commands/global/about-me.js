@@ -59,7 +59,7 @@ module.exports = {
 				{ name: "commands", value: commandSummary, inline: false },
 				  { name: "servers:", value: String(serverCount), inline: true },
 				  { name: "users tracked:", value: String(userCount), inline: true },
-				  { name: "races tracked:", value: String(tableCount) * 12, inline: true },
+				  { name: "races tracked:", value: String(tableCount * 12), inline: true },
 			  )
 			   .setFooter({ text: "by @crashwy (contact me for any issues)" })
 			   .setTimestamp();

@@ -223,6 +223,6 @@ fetch("/api/stats")
 
 		if (data.servers && serverEl) animateValue(serverEl, 0, data.servers, 1000);
 		if (data.users && userEl) animateValue(userEl, 0, data.users, 1500);
-		if (data.tables && tableEl) animateValue(tableEl, 0, data.tables, 2000);
+		if (data.races && tableEl) animateValue(tableEl, 0, data.races, 2000);
 	})
 	.catch(console.error);
