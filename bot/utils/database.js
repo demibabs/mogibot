@@ -166,7 +166,7 @@ class Database {
 			const tableRes = await this.pool.query("SELECT COUNT(*) FROM tables");
 			const userRes = await this.pool.query("SELECT COUNT(*) FROM user_data");
 			return {
-				tableCount: parseInt(tableRes.rows[0].count, 10),
+				raceCount: parseInt(tableRes.rows[0].count, 10) * 12,
 				userCount: parseInt(userRes.rows[0].count, 10)
 			};
 		} catch (error) {

@@ -190,7 +190,7 @@ function startSite(client) {
 
 			res.json({
 				users: dbStats.userCount,
-				tables: dbStats.tableCount,
+				races: dbStats.raceCount,
 				servers: serverCount,
 			});
 		}
