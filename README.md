@@ -4,7 +4,9 @@
 
 ## purpose
 
-mogimogimogi is a discord stats bot for mario kart world lounge. it takes players' lounge stats and synthesizes them into shareable and customizable cards. here's an example:
+mogimogimogi is the most detailed discord stats bot for mario kart world lounge. it takes players' lounge stats and synthesizes them into shareable and customizable cards. it's in over 550 discord servers, tracking over 1 million competitive races.
+
+here's an example:
 
 <img width="1059" height="871" alt="shortcat's stats card" src="https://github.com/user-attachments/assets/6e99f568-b386-4fec-8961-3b1c32594ab3" />
 
