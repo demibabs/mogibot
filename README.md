@@ -4,7 +4,7 @@
 
 ## purpose
 
-mogimogimogi is the most detailed discord stats bot for mario kart world lounge. it takes players' lounge stats and synthesizes them into shareable and customizable cards. it's in over 550 discord servers, tracking over 1 million competitive races.
+mogimogimogi is a discord stats bot for mario kart world lounge. it takes players' lounge stats and synthesizes them into shareable and customizable cards. it's in over 550 discord servers, tracking over 1 million competitive races.
 
 here's an example:
 
@@ -66,7 +66,7 @@ the actual site uses plain [html](https://developer.mozilla.org/en-US/docs/Web/H
 
 `/about-me` shows some additional info about the bot for those curious.
 
-<img width="718" height="701" alt="about me example" src="https://github.com/user-attachments/assets/b320307d-2f1a-4a6d-8e7b-b386c168c8b6" />
+<img width="359" height="350" alt="about me example" src="https://github.com/user-attachments/assets/b320307d-2f1a-4a6d-8e7b-b386c168c8b6" />
 
 all stats commands let you select players by either their lounge name, lounge id, or discord id. you can also leave `[player]` (or in the case of `/head-to-head`, `[player2]`) blank, and it'll default to yourself (as long as your lounge account and discord are linked)
 
@@ -76,8 +76,7 @@ if you'd like to run locally, first:
 
 ```bash
 git clone https://github.com/demibabs/mogimogimogi
-cd mogimogimogi<img width="1059" height="871" alt="Screenshot From 2026-08-17 21-14-56" src="https://github.com/user-attachments/assets/0ab43680-cd91-443d-b8e6-649affd168ab" />
-
+cd mogimogimogi
 npm install
 ```
 
@@ -97,10 +96,12 @@ npm run deploy:dev
 
 this will also deploy some special dev-only commands, which are mostly self explanatory. most important is `/reload`, which refreshes the commands according to your most recent code changes (otherwise you'd have to restart the bot to test code changes).
 
-and finally, to start everything (on port 3000 by default), run:
+and finally, to start everything, run:
 
 ```bash
 npm run dev
 ```
+
+this starts both the bot and the site, on [localhost:3000](http://localhost:3000) by default.
 
 by default, it will store match tables in `/bot/data` (even though the deployed version uses postgres, it works fine without it).
