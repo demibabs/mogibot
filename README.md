@@ -6,7 +6,7 @@
 
 mogimogimogi is a discord stats bot for mario kart world lounge. it takes players' lounge stats and synthesizes them into shareable and customizable cards. here's an example:
 
-<img width="1059" height="871" alt="Image of Shortcat's /stats card" />
+<img width="1059" height="871" alt="shortcat's stats card" src="https://github.com/user-attachments/assets/6e99f568-b386-4fec-8961-3b1c32594ab3" />
 
 each command comes with a bunch of filter buttons that you can use to get stats over a specific time period, and/or only for a specific match type.
 
@@ -40,31 +40,31 @@ the actual site uses plain [html](https://developer.mozilla.org/en-US/docs/Web/H
 
 `/stats [player]` displays a card full of general player statistics, along with mmr charts split by 12 player and 24 player matches.
 
-<img width="1024" height="576" alt="stats" src="https://github.com/user-attachments/assets/57dd72d4-82d0-4336-ad53-82c18a7b9d41" />
+<img width="1024" height="576" alt="user's stats card" src="https://github.com/user-attachments/assets/57dd72d4-82d0-4336-ad53-82c18a7b9d41" />
 
 `/rank-stats [player]` displays a table of a player's performance vs opponents of different ranks.
 
-<img width="1024" height="576" alt="rank-stats" src="https://github.com/user-attachments/assets/f7fd4d6d-bcbe-410f-86dc-c0b468ccc31a" />
+<img width="1024" height="576" alt="user's rank-stats card" src="https://github.com/user-attachments/assets/f7fd4d6d-bcbe-410f-86dc-c0b468ccc31a" />
 
 `/notables [player]` highlights a player's best and worst mogis based on a few factors.
 
-<img width="1024" height="576" alt="notables" src="https://github.com/user-attachments/assets/b00b28aa-9041-4c51-ab0a-acac90ecf331" />
+<img width="1024" height="576" alt="user's notables card" src="https://github.com/user-attachments/assets/b00b28aa-9041-4c51-ab0a-acac90ecf331" />
 
 `/customize` lets you, well, customize how your cards look across the three above commands.
 
-<img width="594" height="254" alt="Screenshot From 2026-08-17 21-29-51" src="https://github.com/user-attachments/assets/52515193-892b-4777-bb0f-8280c390d603" />
+<img width="594" height="254" alt="user using /customize" src="https://github.com/user-attachments/assets/52515193-892b-4777-bb0f-8280c390d603" />
 
 `/head-to-head [player1] [player2]` compares two players' performances across mogis where they both competed.
 
-<img width="1024" height="576" alt="head-to-head" src="https://github.com/user-attachments/assets/3ebbdcc8-e9e7-4aee-af05-12f48ff128b8" />
+<img width="1024" height="576" alt="head-to-head card between two players" src="https://github.com/user-attachments/assets/3ebbdcc8-e9e7-4aee-af05-12f48ff128b8" />
 
 `/leaderboard` ranks everyone in a discord server by mmr.
 
-<img width="1280" height="720" alt="leaderboard" src="https://github.com/user-attachments/assets/01f6aa75-0585-4c7c-9e09-f8f6dc835f43" />
+<img width="1280" height="720" alt="server leaderboard" src="https://github.com/user-attachments/assets/01f6aa75-0585-4c7c-9e09-f8f6dc835f43" />
 
 `/about-me` shows some additional info about the bot for those curious.
 
-<img width="718" height="701" alt="Screenshot From 2026-08-17 21-33-27" src="https://github.com/user-attachments/assets/b320307d-2f1a-4a6d-8e7b-b386c168c8b6" />
+<img width="718" height="701" alt="about me example" src="https://github.com/user-attachments/assets/b320307d-2f1a-4a6d-8e7b-b386c168c8b6" />
 
 all stats commands let you select players by either their lounge name, lounge id, or discord id. you can also leave `[player]` (or in the case of `/head-to-head`, `[player2]`) blank, and it'll default to yourself (as long as your lounge account and discord are linked)
 
