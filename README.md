@@ -54,7 +54,18 @@ all stats commands let you select players by either their lounge name, lounge id
 
 ## development
 
-if you'd like to run locally, follow only step 1 of discord’s [getting-started guide](https://docs.discord.com/developers/quick-start/getting-started) to create an application and bot, then install it into a test server. then go onto the app's bot page and enable the server members intent, which is required for the application to work.
+if you'd like to run locally, first:
+
+```bash
+git clone https://github.com/demibabs/mogimogimogi
+npm install
+```
+
+next, follow only step 1 of discord’s [getting-started guide](https://docs.discord.com/developers/quick-start/getting-started) to create an application and bot.
+
+then install your bot into a test server.
+
+after that, go onto the app's bot page and enable the server members intent, which is required for it to work.
 
 see `.env.example` for how to configure your `.env` file.
 
