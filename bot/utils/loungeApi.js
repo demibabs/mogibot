@@ -9,7 +9,7 @@ const database = require("./database");
 const LOUNGE_API_BASE = "https://lounge.mkcentral.com/api";
 
 // Default season (can be updated as needed for MK World)
-const DEFAULT_SEASON = 3;
+const DEFAULT_SEASON = 4;
 const DEFAULT_GAME = "mkworld12p";
 const currentSeasonCache = new Map();
 

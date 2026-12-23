@@ -56,8 +56,6 @@ const LAYOUT = {
 };
 
 const DEFAULT_TRACK_NAME = ColorPalettes.currentTrackName || "RR";
-const RANK_THRESHOLDS = PlayerStats.getRankThresholds();
-const RANK_ORDER_INDEX = new Map(RANK_THRESHOLDS.map((tier, index) => [tier.key, index]));
 const UNKNOWN_RANK_KEY = "unknown";
 const DEFAULT_RANK_STATS_COLORS = {
 	baseColor: "#2f3f5eea",
@@ -236,15 +234,6 @@ function buildRankStatsComponentRows({ loungeId, timeFilter, queueFilter, player
 	});
 }
 
-function getTierForMmr(mmr, mode = "12p") {
-	if (!Number.isFinite(mmr)) {
-		return null;
-	}
-	// Map specific mode strings or default to 12p
-	const resolveMode = (mode && mode.includes("24p")) ? "mkworld24p" : "mkworld12p";
-	return PlayerStats.getRankThresholdForMmr(mmr, resolveMode) || null;
-}
-
 function getTableDateText(table) {
 	const timestamp = PlayerStats.getTableTimestamp(table, ["verifiedOn", "createdOn", "updatedOn", "date"]);
 	return timestamp ? FOOTER_DATE_FORMATTER.format(timestamp) : "date unknown";
@@ -331,14 +320,11 @@ function getBucketKey(tier) {
 }
 
 function createBucket(tier) {
-	const label = tier?.label || tier?.text || tier?.key || "Unknown";
-	const iconFilename = tier ? PlayerStats.getRankIconFilename(tier.label || tier.text || tier.key) : null;
-	const order = tier ? (RANK_ORDER_INDEX.get(tier.key) ?? RANK_THRESHOLDS.length) : RANK_THRESHOLDS.length + 1;
 	return {
 		key: getBucketKey(tier),
-		label,
-		iconFilename,
-		order,
+		label: tier?.key || "Unknown",
+		iconFilename: PlayerStats.getRankIconFilename(tier?.key),
+		order: tier?.min ?? Infinity,
 		wins: 0,
 		losses: 0,
 		ties: 0,
@@ -364,8 +350,8 @@ function buildMatchSummary({ opponent, tier, table, opponentPrevMmr, playerScore
 	return {
 		name: getPlayerLabel(opponent),
 		prevMmr: opponentPrevMmr,
-		rankLabel: tier?.label || tier?.text || tier?.key || "Unknown",
-		rankIconFilename: tier ? PlayerStats.getRankIconFilename(tier.label || tier.text || tier.key) : null,
+		rankLabel: tier?.key || "Unknown",
+		rankIconFilename: PlayerStats.getRankIconFilename(tier?.key),
 		headerFormatLine: getMatchHeaderFormatLine(table),
 		dateText: getTableDateText(table),
 		tableId: table?.id || table?.tableId || null,
@@ -392,7 +378,6 @@ function aggregateRankStats(tables, playerIdentifier) {
 
 	for (const table of tableEntries) {
 		if (!table) continue;
-		const gameMode = table.game || "mkworld12p";
 		const players = PlayerStats.getPlayersFromTable(table);
 		if (!players.length) continue;
 
@@ -405,7 +390,7 @@ function aggregateRankStats(tables, playerIdentifier) {
 		const playerScore = Number(playerRanking.score);
 		const roomAverage = computeRoomAveragePrevMmr(players);
 		if (Number.isFinite(roomAverage)) {
-			const roomTier = getTierForMmr(roomAverage, gameMode);
+			const roomTier = PlayerStats.getRankThresholdForMmr(roomAverage);
 			const bucket = ensureBucket(buckets, roomTier);
 			if (Number.isFinite(playerScore)) {
 				bucket.roomScoreTotal += playerScore;
@@ -423,7 +408,7 @@ function aggregateRankStats(tables, playerIdentifier) {
 				continue;
 			}
 
-			const tier = getTierForMmr(opponentPrevMmr, gameMode);
+			const tier = PlayerStats.getRankThresholdForMmr(opponentPrevMmr);
 			const bucket = ensureBucket(buckets, tier);
 			const opponentRanking = findRankingForPlayer(opponent, lookup);
 			if (!opponentRanking) {

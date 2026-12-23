@@ -697,7 +697,7 @@ async function getMmrHistoryChart(trackName, trackColors, playerDetails, allTabl
 		return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${b.toString(16).padStart(2, "0")}`;
 	};
 
-	const createConfig = (dataPoints, matchCount, gameMode, titleText, transitionIndex = -1, isHybrid = false) => {
+	const createConfig = (dataPoints, matchCount, titleText, transitionIndex = -1, isHybrid = false) => {
 		const mmrValues = dataPoints.map(p => p.y);
 		const minMmr = Math.min(...mmrValues);
 		const maxMmr = Math.max(...mmrValues);
@@ -705,7 +705,6 @@ async function getMmrHistoryChart(trackName, trackColors, playerDetails, allTabl
 		// Round range to nice numbers
 		const yMin = Math.floor((minMmr - padding) / 100) * 100;
 		const yMax = Math.ceil((maxMmr + padding) / 100) * 100;
-		const is24p = gameMode === "mkworld24p";
 
 		// Calculate Y-axis step size
 		// Minimum step of 100. Max 5 ticks means we categorize range into 4 intervals.
@@ -810,10 +809,10 @@ async function getMmrHistoryChart(trackName, trackColors, playerDetails, allTabl
 				yAxisID: "y",
 				// Rank Color Logic
 				borderColor: (context) => {
-					return getRankGradient(context, 1.0, 0.5, false, is24p, scales => scales.y);
+					return getRankGradient(context, 1.0, 0.5, false);
 				},
 				backgroundColor: (context) => {
-					return getRankGradient(context, 0.75, 0, true, is24p, scales => scales.y);
+					return getRankGradient(context, 0.75, 0, true);
 				},
 				borderWidth: 4,
 				pointRadius: 0,
@@ -839,30 +838,27 @@ async function getMmrHistoryChart(trackName, trackColors, playerDetails, allTabl
 		}
 
 		// Extracted Rank Gradient Logic
-		const getRankGradient = (context, opacity, darkenAmount, applyPattern, is24pMode, getScale) => {
+		const getRankGradient = (context, opacity, darkenAmount, applyPattern) => {
 			const chart = context.chart;
 			const { ctx, chartArea, scales } = chart;
 			if (!chartArea) return null;
 
 			// Cache key generation
-			const cacheKey = `rank-${opacity}-${darkenAmount}-${applyPattern}-${is24pMode}-${chartArea.width}-${chartArea.height}`;
+			const cacheKey = `rank-${opacity}-${darkenAmount}-${applyPattern}-${chartArea.width}-${chartArea.height}`;
 			if (gradientCache.has(cacheKey)) {
 				return gradientCache.get(cacheKey);
 			}
 
-			const yScale = getScale ? getScale(scales) : scales.y;
-			const rankMode = is24pMode ? "24p" : "12p";
-			const tiers = PlayerStats.getRankThresholds(rankMode);
+			const yScale = scales.y;
+			const tiers = PlayerStats.getRankThresholds();
 			const rankColors = ColorPalettes.rankColorMap;
 
 			const patternCanvas = createCanvas(Math.ceil(chartArea.width), Math.ceil(chartArea.height));
 			const pCtx = patternCanvas.getContext("2d");
 			const gradient = pCtx.createLinearGradient(0, patternCanvas.height, 0, 0);
 
-			tiers.forEach((tier, index) => {
-				let effectiveTier = tier;
-
-				const label = effectiveTier.label.charAt(0).toUpperCase() + effectiveTier.label.slice(1);
+			tiers.forEach(tier => {
+				const label = tier.key.charAt(0).toUpperCase() + tier.key.slice(1);
 				let colorHex = rankColors[label] || "#888888";
 
 				const valStart = tier.min;
@@ -986,7 +982,7 @@ async function getMmrHistoryChart(trackName, trackColors, playerDetails, allTabl
 				return gradient;
 			}
 			// Use rank gradient helper
-			return getRankGradient(context, opacity, darkenAmount, applyPattern, is24p, null);
+			return getRankGradient(context, opacity, darkenAmount, applyPattern);
 		};
 
 		return {
@@ -1143,10 +1139,10 @@ async function getMmrHistoryChart(trackName, trackColors, playerDetails, allTabl
 
 		const dualRenderer = getDualChartRenderer();
 
-		const config12p = createConfig(data12p.historyPoints, data12p.matchCount, "mkworld12p", "mmr history (12p)", data12p.transitionIndex, data12p.isHybridMode);
+		const config12p = createConfig(data12p.historyPoints, data12p.matchCount, "mmr history (12p)", data12p.transitionIndex, data12p.isHybridMode);
 		const buf12p = await dualRenderer.renderToBuffer(config12p);
 
-		const config24p = createConfig(data24p.historyPoints, data24p.matchCount, "mkworld24p", "mmr history (24p)", data24p.transitionIndex, data24p.isHybridMode);
+		const config24p = createConfig(data24p.historyPoints, data24p.matchCount, "mmr history (24p)", data24p.transitionIndex, data24p.isHybridMode);
 		const buf24p = await dualRenderer.renderToBuffer(config24p);
 
 		const combinedCanvas = createCanvas(CHART_DIMENSIONS.width, CHART_DIMENSIONS.height);
@@ -1197,7 +1193,7 @@ async function getMmrHistoryChart(trackName, trackColors, playerDetails, allTabl
 		const showSuffix = !playerCountFilter || (playerCountFilter !== "12p" && playerCountFilter !== "24p");
 		const titleText = showSuffix ? `mmr history (${modeLabel})` : "mmr history";
 
-		const config = createConfig(data.historyPoints, data.matchCount, targetMode, titleText, data.transitionIndex, data.isHybridMode);
+		const config = createConfig(data.historyPoints, data.matchCount, titleText, data.transitionIndex, data.isHybridMode);
 		const chartBuffer = await renderer.renderToBuffer(config);
 		const chartImage = await loadImage(chartBuffer);
 
@@ -1255,7 +1251,6 @@ function drawMMRMarker(ctx, mmr, trackName, {
 	metrics,
 	iconSize,
 	iconGap,
-	gameMode = "mkworld12p",
 }) {
 	const mmrValue = Number(mmr);
 	if (!Number.isFinite(mmrValue)) {
@@ -1263,54 +1258,20 @@ function drawMMRMarker(ctx, mmr, trackName, {
 	}
 
 	const tierInfos = Array.isArray(labels)
-		? labels.map(label => PlayerStats.getRankThresholdByName(label, gameMode))
+		? labels.map(label => PlayerStats.getRankThresholdByName(label))
 		: [];
 	if (!tierInfos.length) {
 		return;
 	}
 
-	let tierIndex = -1;
-	let tierInfo = null;
-
-	for (let i = 0; i < tierInfos.length; i++) {
-		const info = tierInfos[i];
-		if (!info) continue;
-		const withinRange = mmrValue >= info.min && (mmrValue < info.max || !Number.isFinite(info.max));
-		if (withinRange) {
-			tierIndex = i;
-			tierInfo = info;
-			break;
-		}
-	}
-
+	let tierInfo = PlayerStats.getRankThresholdForMmr(mmrValue);
+	let tierIndex = tierInfos.indexOf(tierInfo);
 	if (tierIndex === -1) {
-		const fallbackTier = PlayerStats.getRankThresholdForMmr(mmrValue, gameMode);
-		if (fallbackTier) {
-			const matchingIndex = tierInfos.findIndex(info => info?.key === fallbackTier.key);
-			if (matchingIndex !== -1) {
-				tierIndex = matchingIndex;
-				tierInfo = fallbackTier;
-			}
-			else {
-				tierIndex = tierInfos.findIndex(info => info);
-				tierInfo = fallbackTier;
-			}
+		tierIndex = tierInfos.findIndex(info => info);
+		if (tierIndex === -1) {
+			tierIndex = tierInfos.length - 1;
+			tierInfo = PlayerStats.getRankThresholds()[0];
 		}
-	}
-
-	if (tierIndex === -1) {
-		tierIndex = tierInfos.length - 1;
-		tierInfo = tierInfos[tierIndex] || PlayerStats.getRankThresholds()[0] || { min: 0, max: Infinity };
-	}
-
-	if (tierIndex < 0) {
-		tierIndex = 0;
-	}
-	if (tierIndex >= tierInfos.length) {
-		tierIndex = tierInfos.length - 1;
-	}
-	if (!tierInfo) {
-		tierInfo = PlayerStats.getRankThresholds()[tierIndex] || { min: 0, max: Infinity };
 	}
 
 	const lower = Number.isFinite(tierInfo.min) ? tierInfo.min : 0;
@@ -1705,8 +1666,7 @@ async function renderStats({
 	let mmrIcon = null;
 	let mmrIconFilename = null;
 	if (showCurrentMmr) {
-		const rankGameMode = playerDetails?.gameMode || "mkworld12p";
-		const iconFilename = PlayerStats.getRankIconFilenameForMmr(mmr, rankGameMode);
+		const iconFilename = PlayerStats.getRankIconFilenameForMmr(mmr);
 		if (iconFilename) {
 			mmrIconFilename = iconFilename;
 			mmrIcon = await loadImageResource(`bot/images/ranks/${iconFilename}`, "mmr rank icon");
@@ -1721,8 +1681,7 @@ async function renderStats({
 	const shouldShowSubLabelIcon = (showCurrentMmr && isSpecificPlayerCount) || (!showCurrentMmr);
 
 	if (shouldShowSubLabelIcon && Number.isFinite(subLabelMmrValue)) {
-		const subRankGameMode = playerDetails?.gameMode || "mkworld12p";
-		const subIconFilename = PlayerStats.getRankIconFilenameForMmr(subLabelMmrValue, subRankGameMode);
+		const subIconFilename = PlayerStats.getRankIconFilenameForMmr(subLabelMmrValue);
 		if (subIconFilename && subIconFilename !== mmrIconFilename) {
 			mmrSubLabelIcon = await loadImageResource(`bot/images/ranks/${subIconFilename}`, "mmr sublabel icon");
 		}
@@ -2040,7 +1999,7 @@ async function renderStats({
 			let value, subLabel, subPrefix;
 			let cellIcon = null;
 			let subIcon = null;
-			const iconFilename = hasMmr ? PlayerStats.getRankIconFilenameForMmr(mmrVal, modeName) : null;
+			const iconFilename = hasMmr ? PlayerStats.getRankIconFilenameForMmr(mmrVal) : null;
 
 			if (showCurrentMmr) {
 				value = hasMmr ? formatNumber(Math.round(mmrVal)) : "-";
@@ -2118,7 +2077,6 @@ async function renderStats({
 			metrics: chartMetrics,
 			iconSize: ICON_SIZE,
 			iconGap: ICON_GAP,
-			gameMode: playerDetails?.gameMode || "mkworld12p",
 		});
 	}
 

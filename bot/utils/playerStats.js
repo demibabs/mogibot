@@ -21,118 +21,48 @@ function normalizeRankName(name) {
 	return normalized;
 }
 
-const RANK_THRESHOLDS_12P = [
-	{ key: "iron", label: "iron", text: "iron", min: 0, max: 2000, emoji: "⛏️" },
-	{ key: "bronze", label: "bronze", text: "bronze", min: 2000, max: 4000, emoji: "🧸" },
-	{ key: "silver", label: "silver", text: "silver", min: 4000, max: 6000, emoji: "💿" },
-	{ key: "gold", label: "gold", text: "gold", min: 6000, max: 8000, emoji: "⭐" },
-	{ key: "platinum", label: "platinum", text: "platinum", min: 8000, max: 9500, emoji: "🦚" },
-	{ key: "sapphire", label: "sapphire", text: "sapphire", min: 9500, max: 11000, emoji: "🌊" },
-	{ key: "ruby", label: "ruby", text: "ruby", min: 11000, max: 12500, emoji: "🍓" },
-	{ key: "diamond", label: "diamond", text: "diamond", min: 12500, max: 14000, emoji: "💎" },
-	{ key: "master", label: "master", text: "master", min: 14000, max: 15000, emoji: "🪻" },
-	{ key: "grandmaster", label: "grandmaster", text: "grandmaster", min: 15000, max: Infinity, emoji: "🎸" },
-];
-
-const RANK_THRESHOLDS_24P = [
-	{ key: "iron", label: "iron", text: "iron", min: 0, max: 2000, emoji: "⛏️" },
-	{ key: "bronze", label: "bronze", text: "bronze", min: 2000, max: 4000, emoji: "🧸" },
-	{ key: "silver", label: "silver", text: "silver", min: 4000, max: 6000, emoji: "💿" },
-	{ key: "gold", label: "gold", text: "gold", min: 6000, max: 8000, emoji: "⭐" },
-	{ key: "platinum", label: "platinum", text: "platinum", min: 8000, max: 10000, emoji: "🦚" },
-	{ key: "sapphire", label: "sapphire", text: "sapphire", min: 10000, max: 11500, emoji: "🌊" },
-	{ key: "ruby", label: "ruby", text: "ruby", min: 11500, max: 13000, emoji: "🍓" },
-	{ key: "diamond", label: "diamond", text: "diamond", min: 13000, max: 14500, emoji: "💎" },
-	{ key: "master", label: "master", text: "master", min: 14500, max: 15500, emoji: "🪻" },
-	{ key: "grandmaster", label: "grandmaster", text: "grandmaster", min: 15500, max: Infinity, emoji: "🎸" },
-];
-
-const RANK_THRESHOLDS = RANK_THRESHOLDS_12P;
-
-function createRankThresholdMap(thresholds) {
-	return thresholds.reduce((map, tier) => {
-		const aliases = [tier.key, tier.label, tier.text];
-		for (const alias of aliases) {
-			const normalized = normalizeRankName(alias);
-			if (!normalized) {
-				continue;
-			}
-			map[normalized] = tier;
-		}
-		return map;
-	}, Object.create(null));
-}
-
-const RANK_THRESHOLD_MAP_12P = createRankThresholdMap(RANK_THRESHOLDS_12P);
-const RANK_THRESHOLD_MAP_24P = createRankThresholdMap(RANK_THRESHOLDS_24P);
-const RANK_THRESHOLD_MAP = RANK_THRESHOLD_MAP_12P;
-
-const RANK_ICON_FILENAME_MAP = RANK_THRESHOLDS.reduce((map, tier) => {
-	const aliases = [tier.key, tier.label, tier.text];
-	const filename = `${tier.text}.png`;
-	for (const alias of aliases) {
-		const normalized = normalizeRankName(alias);
-		if (!normalized) {
-			continue;
-		}
-		if (!map[normalized]) {
-			map[normalized] = filename;
-		}
-	}
-	return map;
-}, Object.create(null));
+const RANK_THRESHOLDS = [
+	{ key: "iron", min: 0, emoji: "⛏️" },
+	{ key: "bronze", min: 2000, emoji: "🧸" },
+	{ key: "silver", min: 4000, emoji: "💿" },
+	{ key: "gold", min: 6000, emoji: "⭐" },
+	{ key: "platinum", min: 8000, emoji: "🦚" },
+	{ key: "sapphire", min: 10000, emoji: "🌊" },
+	{ key: "ruby", min: 11500, emoji: "🍓" },
+	{ key: "diamond", min: 13000, emoji: "💎" },
+	{ key: "master", min: 14500, emoji: "🪻" },
+	{ key: "grandmaster", min: 15500, emoji: "🎸" },
+].map((tier, index, tiers) => ({
+	...tier,
+	max: tiers[index + 1]?.min ?? Infinity,
+}));
 
 class PlayerStats {
-	static getRankThresholds(mode = "12p") {
-		if (mode === "24p" || mode === "mkworld24p") {
-			return RANK_THRESHOLDS_24P;
-		}
-		return RANK_THRESHOLDS_12P;
+	static getRankThresholds() {
+		return RANK_THRESHOLDS;
 	}
 
-	static getRankThresholdByName(name, mode = "12p") {
+	static getRankThresholdByName(name) {
 		const normalized = normalizeRankName(name);
-		const map = (mode === "24p" || mode === "mkworld24p") ? RANK_THRESHOLD_MAP_24P : RANK_THRESHOLD_MAP_12P;
-		return normalized ? (map[normalized] || null) : null;
+		return RANK_THRESHOLDS.find(tier => normalizeRankName(tier.key) === normalized) || null;
 	}
 
-	static getRankThresholdForMmr(mmr, mode = "12p") {
+	static getRankThresholdForMmr(mmr) {
 		const value = Number(mmr);
 		if (!Number.isFinite(value)) {
 			return null;
 		}
-		const thresholds = (mode === "24p" || mode === "mkworld24p") ? RANK_THRESHOLDS_24P : RANK_THRESHOLDS_12P;
-		for (const tier of thresholds) {
-			if (value >= tier.min && (value < tier.max || !Number.isFinite(tier.max))) {
-				return tier;
-			}
-		}
-		return thresholds[thresholds.length - 1] || null;
+		return RANK_THRESHOLDS.find(tier => value >= tier.min && value < tier.max) || RANK_THRESHOLDS.at(-1);
 	}
 
-	static getRankIconFilename(name, mode = "12p") {
-		const normalized = normalizeRankName(name);
-		if (normalized) {
-			const direct = RANK_ICON_FILENAME_MAP[normalized];
-			if (direct) {
-				return direct;
-			}
-		}
-		const tier = PlayerStats.getRankThresholdByName(name, mode);
-		if (tier) {
-			const normalizedTier = normalizeRankName(tier.label);
-			return normalizedTier ? (RANK_ICON_FILENAME_MAP[normalizedTier] || null) : null;
-		}
-		return null;
+	static getRankIconFilename(name) {
+		const tier = PlayerStats.getRankThresholdByName(name);
+		return tier ? `${tier.key}.png` : null;
 	}
 
-	static getRankIconFilenameForMmr(mmr, mode = "12p") {
-		const tier = PlayerStats.getRankThresholdForMmr(mmr, mode);
-		if (!tier) {
-			return null;
-		}
-		const normalized = normalizeRankName(tier.label);
-		return normalized ? (RANK_ICON_FILENAME_MAP[normalized] || null) : null;
+	static getRankIconFilenameForMmr(mmr) {
+		const tier = PlayerStats.getRankThresholdForMmr(mmr);
+		return tier ? `${tier.key}.png` : null;
 	}
 
 	static normalizeRankName(name) {
@@ -162,12 +92,7 @@ class PlayerStats {
 			return colorFromName;
 		}
 		const tier = PlayerStats.getRankThresholdForMmr(mmr);
-		if (tier) {
-			return PlayerStats.findColorForRank(map, tier.label)
-				|| PlayerStats.findColorForRank(map, tier.key)
-				|| PlayerStats.findColorForRank(map, tier.text);
-		}
-		return null;
+		return tier ? PlayerStats.findColorForRank(map, tier.key) : null;
 	}
 
 	/**
@@ -1515,8 +1440,8 @@ class PlayerStats {
 	static mmrToRankEmojiAndText(mmr) {
 		const tier = PlayerStats.getRankThresholdForMmr(mmr) || RANK_THRESHOLDS[0];
 		return {
-			emoji: tier?.emoji || "⛏️",
-			text: tier?.text || "iron",
+			emoji: tier.emoji,
+			text: tier.key,
 		};
 	}
 }
